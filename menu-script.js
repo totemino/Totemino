@@ -2186,6 +2186,7 @@ function initTopBlur() {
       const h = Math.round(rect.bottom); // il blur copre fino al bordo inferiore della barra, poi sfuma
       if (h !== lastH) {
         blur.style.setProperty("--tb-h", h + "px");
+        blur.style.setProperty("--tb-bar", Math.round(rect.height) + "px"); // altezza barra: la sfumatura parte dalla sua meta'
         lastH = h;
       }
     }

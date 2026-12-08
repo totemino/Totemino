@@ -1863,12 +1863,13 @@ input[type="number"]::-webkit-outer-spin-button {
    5 strati con blur crescente (0.5 -> 8px), ognuno mascherato su una fascia diversa:
    il blur e' pieno dietro la barra e sfuma gradualmente verso il basso. */
 .top-blur {
-  --tb-fade: 1.75rem; /* quanto in basso sfuma il blur sotto la barra */
+  --tb-extra: 1.5rem; /* quanto il blur sporge sotto la barra */
+  --tb-fade: calc(var(--tb-bar, 3.5rem) / 2 + var(--tb-extra)); /* la sfumatura parte da meta' barra e finisce a --tb-extra sotto di essa */
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: calc(var(--tb-h, 4.5rem) + var(--tb-fade)); /* --tb-h = bordo inferiore della barra, misurato dal JS */
+  height: calc(var(--tb-h, 4.5rem) + var(--tb-extra)); /* --tb-h = bordo inferiore della barra, misurato dal JS */
   z-index: 899; /* sotto la barra categorie (900), sopra i prodotti */
   pointer-events: none;
   opacity: 0;
