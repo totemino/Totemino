@@ -1586,14 +1586,6 @@ input[type="number"]::-webkit-outer-spin-button {
   -webkit-user-select: text;
 }
 
-.categories-row.pinned {
-  position: fixed;
-  top: calc(0.5rem + var(--vv-top, 0px));
-  left: 1rem;
-  right: 1rem;
-  width: auto;
-  margin: 0;
-}
 .categories-row.searching .categories { display: none; }
 .categories-row.searching .search-box { display: flex; }
 
@@ -1862,3 +1854,5 @@ input[type="number"]::-webkit-outer-spin-button {
 .categories-row .search-box {
   background: linear-gradient(var(--input-bg), var(--input-bg)), var(--bg-primary);
 }
+
+.categories-row.searching { top: calc(0.5rem + var(--vv-top, 0px)); }

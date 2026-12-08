@@ -104,6 +104,7 @@ let pendingBackTimer = null;
 
 function pushLayer(closeFn) {
   layerStack.push(closeFn);
+  history.scrollRestoration = 'manual'; // il back non deve riportare la pagina alla vecchia y
   history.pushState({ toteminoLayer: layerStack.length }, '');
 }
 
@@ -2059,31 +2060,10 @@ function initSearch() {
   let baseH = vv ? vv.height : window.innerHeight;
   let lastBtnDown = 0;
 
-  // Tiene la riga di ricerca ancorata alla parte visibile quando Chrome mostra la sua barra / la tastiera
+  // La riga resta "sticky" anche in ricerca: si attacca in cima solo dopo aver superato il suo posto.
+  // --vv-top compensa gli spostamenti della parte visibile (tastiera, barra del browser).
   function syncBar() {
-    if (!vv) return;
-    if (searchActive && pinned) row.style.setProperty("--vv-top", vv.offsetTop + "px");
-  }
-
-  // Durante la ricerca la riga è fissa in cima alla parte visibile (anche con tastiera e barra di Chrome);
-  // un segnaposto tiene il posto nel layout, così la lista non salta.
-  const spacer = document.createElement("div");
-  let pinned = false;
-  function pinBar() {
-    if (!window.matchMedia("(max-width: 1199px)").matches) return;
-    const cs = getComputedStyle(row);
-    spacer.style.height = (row.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom)) + "px";
-    row.before(spacer);
-    row.classList.add("pinned");
-    pinned = true;
-    syncBar();
-  }
-  function unpinBar() {
-    if (!pinned) return;
-    row.classList.remove("pinned");
-    row.style.removeProperty("--vv-top");
-    spacer.remove();
-    pinned = false;
+    if (vv && searchActive) row.style.setProperty("--vv-top", Math.max(0, vv.offsetTop) + "px");
   }
 
   function onViewportChange() {
@@ -2115,9 +2095,10 @@ function initSearch() {
     btn.setAttribute("aria-label", "Chiudi la ricerca");
     btn.firstElementChild.className = "fa-solid fa-xmark";
     input.value = "";
-    pinBar();
-    input.focus({ preventScroll: true });         // Chrome non deve scrollare la pagina da solo
+    syncBar();
+    // prima di aprire la tastiera: i banner si chiudono subito
     window.dispatchEvent(new CustomEvent("totemino:search", { detail: { open: true } }));
+    input.focus({ preventScroll: true });         // Chrome non deve scrollare la pagina da solo
     pushLayer(closeSearch);
   }
 
@@ -2126,7 +2107,7 @@ function initSearch() {
     searchActive = false;
     clearTimeout(timer);
     row.classList.remove("searching");
-    unpinBar();
+    row.style.removeProperty("--vv-top");
     kbOpen = false;
     window.dispatchEvent(new CustomEvent("totemino:search", { detail: { open: false } }));
     { const a = document.querySelector(".categories button.active"); if (a) snapCategoryBar(a); }

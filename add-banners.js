@@ -608,7 +608,11 @@
 	// Ricerca aperta: il banner si chiude da solo (non conta come X); alla chiusura riappare se non era stato chiuso con la X
 	window.addEventListener('totemino:search', (e) => {
 		if (e.detail && e.detail.open) {
-			if (isVisible) { wantShow = true; clearTimeout(rotateTimer); hideBanner(); }
+			if (isVisible) wantShow = true;
+			isVisible = false;
+			clearTimeout(rotateTimer);
+			clearTimeout(borderTimer);
+			if (bannerElement) bannerElement.classList.remove('show', 'hide', 'dragging'); // chiusura istantanea
 		} else if (wantShow && !hiddenByX) {
 			setTimeout(showBanner, 300);
 		}
