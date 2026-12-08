@@ -1180,11 +1180,10 @@ function setActiveCategory(index, skipAnimationBlock = false) {
   // centra la categoria solo in orizzontale (scrollIntoView muoverebbe anche la pagina)
   nav.scrollTo({ left: activeBtn.offsetLeft - (nav.clientWidth - activeBtn.offsetWidth) / 2, behavior: "smooth" });
 
-  // Sopra la barra categorie: la pagina resta dov'e'. Sotto: torna alla barra (non in cima)
-  const anchor = document.querySelector(".categories-row.floating + .categories-spacer") || document.querySelector(".categories-row");
-  if (anchor) {
-    const fixedTop = parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.5;
-    const target = Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - fixedTop);
+  // Sopra la barra categorie: la pagina resta dov'e'. Sotto: torna dove la barra inizia a restare in cima
+  const header = document.querySelector(".title"); // la barra e' sticky: il suo posto naturale e' sotto l'header
+  if (header) {
+    const target = Math.max(0, header.getBoundingClientRect().bottom + window.scrollY);
     if (window.scrollY > target) window.scrollTo({ top: target, behavior: "smooth" });
   }
 
@@ -2063,71 +2062,7 @@ function initSearch() {
   });
 }
 
-// ===== BARRA CATEGORIE FLUTTUANTE =====
-// Scorrendo giu' la barra resta al suo posto e se ne va con la pagina.
-// Appena si scorre verso l'alto ricompare in alto, fluttuante; scorrendo di nuovo giu' si nasconde.
-// Tornati in cima, torna al suo posto normale.
-function initFloatingCategories() {
-  const row = document.querySelector(".categories-row");
-  if (!row) return;
-  const spacer = document.createElement("div"); // tiene il posto della barra quando fluttua (niente salti)
-  spacer.className = "categories-spacer";
-  row.after(spacer);
-
-  const THRESHOLD = 6; // px: ignora i micro-movimenti del dito
-  let lastY = null, ticking = false, freezeUntil = 0;
-
-  const floating = () => row.classList.contains("floating");
-  const searchFocused = () => document.activeElement === document.getElementById("search-input");
-
-  function setFloating(on) {
-    if (on === floating()) return;
-    if (on) {
-      spacer.style.height = row.offsetHeight + "px";
-      row.classList.add("floating", "hide", "no-anim");
-      void row.offsetWidth;               // parte da fuori schermo...
-      row.classList.remove("no-anim");
-      row.classList.remove("hide");       // ...e scivola dentro
-    } else {
-      row.classList.remove("floating", "hide", "no-anim");
-    }
-  }
-
-  function update() {
-    ticking = false;
-    if (document.body.classList.contains("noscroll")) { lastY = null; return; } // popup aperto
-    const y = window.scrollY;
-    // la barra del browser che compare/scompare sposta lo scroll: non conta come scorrimento
-    if (lastY === null || performance.now() < freezeUntil) { lastY = y; return; }
-    const dy = y - lastY;
-    const anchor = floating() ? spacer : row;
-    const rect = anchor.getBoundingClientRect();
-    const fixedTop = parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.5;
-
-    if (floating() && rect.top >= fixedTop) { setFloating(false); lastY = y; return; } // tornati su
-    if (Math.abs(dy) < THRESHOLD) return;
-
-    if (dy < 0) {                                       // verso l'alto
-      if (!floating() && rect.bottom < 0) setFloating(true);
-      else if (floating()) row.classList.remove("hide");
-    } else if (floating() && !searchFocused()) {        // verso il basso
-      row.classList.add("hide");
-    }
-    lastY = y;
-  }
-
-  window.addEventListener("scroll", () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(update); }
-  }, { passive: true });
-  window.addEventListener("resize", () => {
-    freezeUntil = performance.now() + 400;
-    lastY = null;
-    if (floating()) spacer.style.height = row.offsetHeight + "px";
-  });
-}
-
 initSearch();
-initFloatingCategories();
 setViewMode(viewMode, false); // applica la modalità salvata prima del primo render
 
 loadMenu().catch(error => {

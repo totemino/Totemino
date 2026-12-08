@@ -196,6 +196,7 @@ html[data-ui-size="small"] {
 
 html, body {
   overflow-x: hidden;
+  overflow-x: clip; /* 'hidden' impedirebbe alla barra categorie di restare sticky */
 }
 
 @media (min-width: 1200px) {
@@ -1846,36 +1847,16 @@ input[type="number"]::-webkit-outer-spin-button {
 /* ===== ICONA TEMA NERA NEL MENU LATERALE (solo tema chiaro) ===== */
 :root:not([data-theme="dark"]) #theme img { filter: brightness(0); }
 
-/* ===== BARRA CATEGORIE FLUTTUANTE (ricompare scorrendo verso l'alto) ===== */
-.categories-spacer { display: none; }
-.categories-row.floating + .categories-spacer {
-  display: block;
-  margin: 0.5rem auto 1rem;
-}
-
-.categories-row.floating {
-  position: fixed;
-  top: calc(0.5rem + env(safe-area-inset-top, 0px));
-  left: 0;
-  right: 0;
-  margin: 0 auto;
+/* ===== BARRA CATEGORIE STICKY (sempre in cima mentre si scorre) ===== */
+.categories-row {
+  position: sticky;
+  top: 0.5rem;
   z-index: 900;
-  transform: translateY(0);
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.categories-row.floating.hide {
-  transform: translateY(calc(-100% - 2rem));
-  pointer-events: none;
-}
-
-.categories-row.no-anim { transition: none; }
-
-/* Mentre fluttua: sfondo pieno, cosi' si legge sopra ai prodotti */
-.categories-row.floating .categories,
-.categories-row.floating .search-btn,
-.categories-row.floating .search-box {
-  /* stesso colore della barra al suo posto, ma pieno (sopra ai prodotti) */
+/* sfondo pieno (stesso colore di prima), cosi' si legge sopra ai prodotti */
+.categories-row .categories,
+.categories-row .search-btn,
+.categories-row .search-box {
   background: linear-gradient(var(--input-bg), var(--input-bg)), var(--bg-primary);
 }
-
