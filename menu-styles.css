@@ -1863,7 +1863,7 @@ input[type="number"]::-webkit-outer-spin-button {
    5 strati con blur crescente (0.5 -> 8px), ognuno mascherato su una fascia diversa:
    il blur e' pieno dietro la barra e sfuma gradualmente verso il basso. */
 .top-blur {
-  --tb-fade: 2.75rem; /* quanto in basso sfuma il blur sotto la barra */
+  --tb-fade: 1.75rem; /* quanto in basso sfuma il blur sotto la barra */
   position: fixed;
   top: 0;
   left: 0;
