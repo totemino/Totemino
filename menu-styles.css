@@ -1841,7 +1841,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 /* ===== ICONA TEMA NERA NEL MENU LATERALE (solo tema chiaro) ===== */
-:root:not([data-theme="dark"]) #theme img { filter: brightness(0); }
+:root:not([data-theme="dark"]) #side-menu #theme img { filter: brightness(0); }
 
 /* ===== BARRA CATEGORIE STICKY (sempre in cima mentre si scorre) ===== */
 .categories-row {
