@@ -2178,6 +2178,8 @@ function initTopBlur() {
 
   function update() {
     ticking = false;
+    // Con una scheda/menu aperti il body e' bloccato (scrollY = 0): il blur resta com'e', senza ricalcolare
+    if (document.body.classList.contains("noscroll") || document.body.style.position === "fixed") return;
     const rect = row.getBoundingClientRect();
     const stickyTop = parseFloat(getComputedStyle(row).top) || 0; // cambia in ricerca (--vv-top)
     const isStuck = window.scrollY > 0 && rect.top <= stickyTop + 1;

@@ -220,7 +220,7 @@ body {
 }
 
 body.noscroll {
-  overflow: hidden;
+  /* niente overflow:hidden: renderebbe il body lo scrollport e la barra categorie sticky sparirebbe */
   position: fixed;
   width: 100%;
 }
@@ -253,6 +253,8 @@ input[type="number"]::-webkit-outer-spin-button {
 /* ===== LUCI ANIMATE ===== */
 .bg-light {
   position: fixed;
+  top: 0;  /* esplicito: senza, la posizione "statica" segue il body quando viene bloccato con top negativo */
+  left: 0;
   width: 150vw;
   height: 150vw;
   border-radius: 50%;
