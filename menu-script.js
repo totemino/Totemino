@@ -955,6 +955,7 @@ function endLoading() {
 
 // Se il menu non si può caricare, lo scheletro non deve restare all'infinito
 function showLoadError(message) {
+  itemsContainer.classList.remove("view-pending");
   endLoading();
   nav.innerHTML = "";
   itemsContainer.innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:2rem;">${message}</p>`;
@@ -980,6 +981,7 @@ async function loadMenu() {
   } catch (e) {
     console.warn("Impossibile leggere la visualizzazione predefinita:", e);
   }
+  itemsContainer.classList.remove("view-pending"); // ora lo scheletro parte nel layout giusto
 
   const res = await fetch(`IDs/${restaurantId}/menu.json`);
   const menuJson = await res.json();
@@ -2054,7 +2056,68 @@ function initSearch() {
   });
 }
 
+// ===== BARRA CATEGORIE FLUTTUANTE =====
+// Scorrendo giu' la barra resta al suo posto e se ne va con la pagina.
+// Appena si scorre verso l'alto ricompare in alto, fluttuante; scorrendo di nuovo giu' si nasconde.
+// Tornati in cima, torna al suo posto normale.
+function initFloatingCategories() {
+  const row = document.querySelector(".categories-row");
+  if (!row) return;
+  const spacer = document.createElement("div"); // tiene il posto della barra quando fluttua (niente salti)
+  spacer.className = "categories-spacer";
+  row.after(spacer);
+
+  const THRESHOLD = 6; // px: ignora i micro-movimenti del dito
+  let lastY = null, ticking = false;
+
+  const floating = () => row.classList.contains("floating");
+  const searchFocused = () => document.activeElement === document.getElementById("search-input");
+
+  function setFloating(on) {
+    if (on === floating()) return;
+    if (on) {
+      spacer.style.height = row.offsetHeight + "px";
+      row.classList.add("floating", "hide", "no-anim");
+      void row.offsetWidth;               // parte da fuori schermo...
+      row.classList.remove("no-anim");
+      row.classList.remove("hide");       // ...e scivola dentro
+    } else {
+      row.classList.remove("floating", "hide", "no-anim");
+    }
+  }
+
+  function update() {
+    ticking = false;
+    if (document.body.classList.contains("noscroll")) { lastY = null; return; } // popup aperto
+    const y = window.scrollY;
+    if (lastY === null) { lastY = y; return; }
+    const dy = y - lastY;
+    const anchor = floating() ? spacer : row;
+    const rect = anchor.getBoundingClientRect();
+    const fixedTop = parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.5;
+
+    if (floating() && rect.top >= fixedTop) { setFloating(false); lastY = y; return; } // tornati su
+    if (Math.abs(dy) < THRESHOLD) return;
+
+    if (dy < 0) {                                       // verso l'alto
+      if (!floating() && rect.bottom < 0) setFloating(true);
+      else if (floating()) row.classList.remove("hide");
+    } else if (floating() && !searchFocused()) {        // verso il basso
+      row.classList.add("hide");
+    }
+    lastY = y;
+  }
+
+  window.addEventListener("scroll", () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener("resize", () => {
+    if (floating()) spacer.style.height = row.offsetHeight + "px";
+  });
+}
+
 initSearch();
+initFloatingCategories();
 setViewMode(viewMode, false); // applica la modalità salvata prima del primo render
 
 loadMenu().catch(error => {
