@@ -1872,11 +1872,17 @@ input[type="number"]::-webkit-outer-spin-button {
   height: calc(var(--tb-h, 4.5rem) + var(--tb-extra)); /* --tb-h = bordo inferiore della barra, misurato dal JS */
   z-index: 899; /* sotto la barra categorie (900), sopra i prodotti */
   pointer-events: none;
+  /* niente opacity sul contenitore: renderebbe il blur dei figli instabile durante il fade */
+}
+
+.top-blur span,
+.top-blur::before {
   opacity: 0;
   transition: opacity 0.25s ease;
 }
 
-.top-blur.visible { opacity: 1; }
+.top-blur.visible span,
+.top-blur.visible::before { opacity: 1; }
 
 .top-blur span {
   position: absolute;
@@ -1935,3 +1941,10 @@ input[type="number"]::-webkit-outer-spin-button {
 .low-perf .top-blur span:nth-child(2),
 .low-perf .top-blur span:nth-child(3),
 .low-perf .top-blur span:nth-child(4) { display: none; }
+
+
+/* header (titolo, logo, hamburger) sempre sopra al blur: resta nitido */
+.title {
+  position: relative;
+  z-index: 901;
+}
