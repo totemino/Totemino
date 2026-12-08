@@ -2158,3 +2158,52 @@ loadMenu().catch(error => {
   console.error("Errore caricamento menu:", error);
   showLoadError("Impossibile caricare il menu. Ricarica la pagina.");
 });
+
+
+// ===== PROGRESSIVE BLUR SOTTO LA BARRA CATEGORIE =====
+// Appare solo quando la barra categorie e' "attaccata" in cima (cioe' si muove con lo schermo).
+function initTopBlur() {
+  const row = document.querySelector(".categories-row");
+  if (!row) return;
+
+  const blur = document.createElement("div");
+  blur.className = "top-blur";
+  blur.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 5; i++) blur.appendChild(document.createElement("span"));
+  document.body.appendChild(blur);
+
+  let ticking = false;
+  let stuck = false;
+  let lastH = -1;
+
+  function update() {
+    ticking = false;
+    const rect = row.getBoundingClientRect();
+    const stickyTop = parseFloat(getComputedStyle(row).top) || 0; // cambia in ricerca (--vv-top)
+    const isStuck = window.scrollY > 0 && rect.top <= stickyTop + 1;
+
+    if (isStuck) {
+      const h = Math.round(rect.bottom); // il blur copre fino al bordo inferiore della barra, poi sfuma
+      if (h !== lastH) {
+        blur.style.setProperty("--tb-h", h + "px");
+        lastH = h;
+      }
+    }
+    if (isStuck !== stuck) {
+      stuck = isStuck;
+      blur.classList.toggle("visible", stuck);
+    }
+  }
+
+  function requestUpdate() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(update);
+  }
+
+  window.addEventListener("scroll", requestUpdate, { passive: true });
+  window.addEventListener("resize", requestUpdate);
+  if (window.visualViewport) window.visualViewport.addEventListener("scroll", requestUpdate);
+  update();
+}
+initTopBlur();

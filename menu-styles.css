@@ -1856,3 +1856,81 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .categories-row.searching { top: calc(0.5rem + var(--vv-top, 0px)); }
+
+
+/* ===== PROGRESSIVE BLUR SOTTO LA BARRA CATEGORIE =====
+   Compare solo quando la barra e' "attaccata" in cima e si muove con lo schermo.
+   5 strati con blur crescente (0.5 -> 8px), ognuno mascherato su una fascia diversa:
+   il blur e' pieno dietro la barra e sfuma gradualmente verso il basso. */
+.top-blur {
+  --tb-fade: 2.75rem; /* quanto in basso sfuma il blur sotto la barra */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--tb-h, 4.5rem) + var(--tb-fade)); /* --tb-h = bordo inferiore della barra, misurato dal JS */
+  z-index: 899; /* sotto la barra categorie (900), sopra i prodotti */
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.top-blur.visible { opacity: 1; }
+
+.top-blur span {
+  position: absolute;
+  inset: 0;
+}
+
+.top-blur span:nth-child(1) {
+  -webkit-backdrop-filter: blur(0.5px);
+  backdrop-filter: blur(0.5px);
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 calc(var(--tb-fade) * 0.2), #000 calc(var(--tb-fade) * 0.4), transparent calc(var(--tb-fade) * 0.6));
+  mask-image: linear-gradient(to top, transparent 0, #000 calc(var(--tb-fade) * 0.2), #000 calc(var(--tb-fade) * 0.4), transparent calc(var(--tb-fade) * 0.6));
+}
+
+.top-blur span:nth-child(2) {
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
+  -webkit-mask-image: linear-gradient(to top, transparent calc(var(--tb-fade) * 0.2), #000 calc(var(--tb-fade) * 0.4), #000 calc(var(--tb-fade) * 0.6), transparent calc(var(--tb-fade) * 0.8));
+  mask-image: linear-gradient(to top, transparent calc(var(--tb-fade) * 0.2), #000 calc(var(--tb-fade) * 0.4), #000 calc(var(--tb-fade) * 0.6), transparent calc(var(--tb-fade) * 0.8));
+}
+
+.top-blur span:nth-child(3) {
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  -webkit-mask-image: linear-gradient(to top, transparent calc(var(--tb-fade) * 0.4), #000 calc(var(--tb-fade) * 0.6), #000 calc(var(--tb-fade) * 0.8), transparent var(--tb-fade));
+  mask-image: linear-gradient(to top, transparent calc(var(--tb-fade) * 0.4), #000 calc(var(--tb-fade) * 0.6), #000 calc(var(--tb-fade) * 0.8), transparent var(--tb-fade));
+}
+
+.top-blur span:nth-child(4) {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(to top, transparent calc(var(--tb-fade) * 0.6), #000 calc(var(--tb-fade) * 0.8));
+  mask-image: linear-gradient(to top, transparent calc(var(--tb-fade) * 0.6), #000 calc(var(--tb-fade) * 0.8));
+}
+
+.top-blur span:nth-child(5) {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to top, transparent calc(var(--tb-fade) * 0.8), #000 var(--tb-fade));
+  mask-image: linear-gradient(to top, transparent calc(var(--tb-fade) * 0.8), #000 var(--tb-fade));
+}
+
+/* leggero velo del colore di sfondo: aiuta a rendere illeggibile il testo dietro */
+@supports (color: color-mix(in srgb, red 50%, transparent)) {
+  .top-blur::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom,
+      color-mix(in srgb, var(--bg-primary) 55%, transparent) 0,
+      color-mix(in srgb, var(--bg-primary) 55%, transparent) calc(100% - var(--tb-fade)),
+      transparent 100%);
+  }
+}
+
+/* dispositivi poco potenti: meno strati di blur */
+.low-perf .top-blur span:nth-child(2),
+.low-perf .top-blur span:nth-child(3),
+.low-perf .top-blur span:nth-child(4) { display: none; }
