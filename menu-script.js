@@ -1177,9 +1177,16 @@ function setActiveCategory(index, skipAnimationBlock = false) {
 
   updateCart();
 
-  activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  // centra la categoria solo in orizzontale (scrollIntoView muoverebbe anche la pagina)
+  nav.scrollTo({ left: activeBtn.offsetLeft - (nav.clientWidth - activeBtn.offsetWidth) / 2, behavior: "smooth" });
 
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Sopra la barra categorie: la pagina resta dov'e'. Sotto: torna alla barra (non in cima)
+  const anchor = document.querySelector(".categories-row.floating + .categories-spacer") || document.querySelector(".categories-row");
+  if (anchor) {
+    const fixedTop = parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.5;
+    const target = Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - fixedTop);
+    if (window.scrollY > target) window.scrollTo({ top: target, behavior: "smooth" });
+  }
 
   if (!skipAnimationBlock) {
     setTimeout(() => {
@@ -2068,7 +2075,7 @@ function initFloatingCategories() {
   row.after(spacer);
 
   const THRESHOLD = 6; // px: ignora i micro-movimenti del dito
-  let lastY = null, ticking = false;
+  let lastY = null, ticking = false, freezeUntil = 0;
 
   const floating = () => row.classList.contains("floating");
   const searchFocused = () => document.activeElement === document.getElementById("search-input");
@@ -2090,7 +2097,8 @@ function initFloatingCategories() {
     ticking = false;
     if (document.body.classList.contains("noscroll")) { lastY = null; return; } // popup aperto
     const y = window.scrollY;
-    if (lastY === null) { lastY = y; return; }
+    // la barra del browser che compare/scompare sposta lo scroll: non conta come scorrimento
+    if (lastY === null || performance.now() < freezeUntil) { lastY = y; return; }
     const dy = y - lastY;
     const anchor = floating() ? spacer : row;
     const rect = anchor.getBoundingClientRect();
@@ -2112,6 +2120,8 @@ function initFloatingCategories() {
     if (!ticking) { ticking = true; requestAnimationFrame(update); }
   }, { passive: true });
   window.addEventListener("resize", () => {
+    freezeUntil = performance.now() + 400;
+    lastY = null;
     if (floating()) spacer.style.height = row.offsetHeight + "px";
   });
 }

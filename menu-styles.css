@@ -1871,21 +1871,11 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .categories-row.no-anim { transition: none; }
 
-/* Mentre fluttua: sfondo smerigliato + ombra, cosi' si legge sopra ai prodotti */
+/* Mentre fluttua: sfondo pieno, cosi' si legge sopra ai prodotti */
 .categories-row.floating .categories,
 .categories-row.floating .search-btn,
 .categories-row.floating .search-box {
-  background: linear-gradient(var(--input-bg), var(--input-bg)), var(--bg-secondary);
-  backdrop-filter: blur(0.6rem);
-  -webkit-backdrop-filter: blur(0.6rem);
-  box-shadow: 0 0.25rem 0.75rem var(--shadow-sm);
-}
-
-.low-perf .categories-row.floating .categories,
-.low-perf .categories-row.floating .search-btn,
-.low-perf .categories-row.floating .search-box {
+  /* stesso colore della barra al suo posto, ma pieno (sopra ai prodotti) */
   background: linear-gradient(var(--input-bg), var(--input-bg)), var(--bg-primary);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
