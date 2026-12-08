@@ -63,8 +63,8 @@
 
 	<title>Menu - Totemino</title>
 	<link rel="icon" type="image/png" href="img/favicon.png">
-	<link rel="stylesheet" href="menu-styles.css?v=4"/>
-	<link rel="stylesheet" href="menu-customization-styles.css?v=4"/>
+	<link rel="stylesheet" href="menu-styles.css?v=7"/>
+	<link rel="stylesheet" href="menu-customization-styles.css?v=5"/>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
 	<style>
@@ -120,10 +120,16 @@
 				<span>Lingua</span>
 			</button>
 		</section>
+		<p class="side-copyright">&copy; 2026 Totemino. Tutti i diritti riservati.</p>
 	</aside>
 
-	<div class="categories-row">
-		<nav class="categories"></nav>
+	<div class="categories-row loading">
+		<nav class="categories">
+			<span class="skeleton skel-pill" style="width:6.5rem" aria-hidden="true">&nbsp;</span>
+			<span class="skeleton skel-pill" style="width:5rem" aria-hidden="true">&nbsp;</span>
+			<span class="skeleton skel-pill" style="width:7rem" aria-hidden="true">&nbsp;</span>
+			<span class="skeleton skel-pill" style="width:5.5rem" aria-hidden="true">&nbsp;</span>
+		</nav>
 		<div class="search-box">
 			<i class="fa-solid fa-magnifying-glass"></i>
 			<input id="search-input" type="search" placeholder="Cerca nel menu" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
@@ -132,7 +138,38 @@
 			<i class="fa-solid fa-magnifying-glass"></i>
 		</button>
 	</div>
-	<div class="items"></div>
+	<div class="items">
+		<div class="skel-card" aria-hidden="true">
+			<div class="skeleton skel-img"></div>
+			<div class="skeleton skel-title"></div>
+			<div class="skeleton skel-price"></div>
+		</div>
+		<div class="skel-card" aria-hidden="true">
+			<div class="skeleton skel-img"></div>
+			<div class="skeleton skel-title"></div>
+			<div class="skeleton skel-price"></div>
+		</div>
+		<div class="skel-card" aria-hidden="true">
+			<div class="skeleton skel-img"></div>
+			<div class="skeleton skel-title"></div>
+			<div class="skeleton skel-price"></div>
+		</div>
+		<div class="skel-card" aria-hidden="true">
+			<div class="skeleton skel-img"></div>
+			<div class="skeleton skel-title"></div>
+			<div class="skeleton skel-price"></div>
+		</div>
+		<div class="skel-card" aria-hidden="true">
+			<div class="skeleton skel-img"></div>
+			<div class="skeleton skel-title"></div>
+			<div class="skeleton skel-price"></div>
+		</div>
+		<div class="skel-card" aria-hidden="true">
+			<div class="skeleton skel-img"></div>
+			<div class="skeleton skel-title"></div>
+			<div class="skeleton skel-price"></div>
+		</div>
+	</div>
 	<div class="order">	
 		<div>
 			<div class="cart">
@@ -162,8 +199,8 @@
 	</div>
   </body>
 	
-	<script src="add-banners.js?v=4"></script>
-	<script src="menu-script.js?v=4"></script>
+	<script src="add-banners.js?v=5"></script>
+	<script src="menu-script.js?v=5"></script>
 	<script src="theme.js"></script>
     <script src="logo-pop.js"></script>
 </html>

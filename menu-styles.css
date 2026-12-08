@@ -1752,3 +1752,93 @@ input[type="number"]::-webkit-outer-spin-button {
   .swipe-hint-arrows,
   .swipe-hint-arrows svg { animation: none; opacity: 1; }
 }
+
+/* ===== SCHELETRO DI CARICAMENTO ===== */
+:root { --shimmer: rgba(255, 255, 255, 0.75); }
+[data-theme="dark"] { --shimmer: rgba(255, 255, 255, 0.12); }
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--input-bg);
+}
+
+/* banda verticale sfumata che scorre da sinistra a destra */
+.skeleton::after,
+.categories-row.loading .search-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--shimmer), transparent);
+  transform: translateX(-100%);
+  animation: skeletonShimmer 1.3s infinite ease-in-out;
+}
+
+@keyframes skeletonShimmer {
+  to { transform: translateX(100%); }
+}
+
+/* Categorie: stesse misure dei bottoni veri, cosi' la barra non cambia altezza */
+.skel-pill {
+  flex: 0 0 auto;
+  padding: 0.5rem 0;
+  font-size: 1.1rem;
+  border-radius: 2rem;
+}
+
+.categories-row.loading .search-btn {
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.categories-row.loading .search-btn i { visibility: hidden; }
+
+/* Prodotti: griglia */
+.skel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem 1.2rem 1.2rem;
+  border: 0.3125rem solid var(--card-border);
+  border-radius: 1.5rem;
+  background: var(--card-bg);
+  box-shadow: 0 0.25rem 0.75rem var(--shadow-sm);
+}
+
+.skel-img { height: 8rem; border-radius: 1rem; margin-bottom: 0.4rem; }
+.skel-title { height: 1.1rem; border-radius: 1rem; }
+.skel-price { height: 1.1rem; width: 45%; border-radius: 1rem; }
+
+/* Prodotti: vista dettagli */
+.items.list-view .skel-card {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  grid-template-rows: auto 1fr;
+  column-gap: 0.9rem;
+  padding: 0.8rem;
+}
+
+.items.list-view .skel-img { grid-row: 1 / span 2; height: 6.5rem; margin: 0; }
+.items.list-view .skel-price { width: 30%; justify-self: end; align-self: end; }
+
+@media (min-width: 768px) {
+  .skel-pill { padding: 0.6rem 0; font-size: 1.2rem; }
+}
+
+@media (min-width: 1200px) {
+  .skel-img { height: 9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after,
+  .categories-row.loading .search-btn::after { display: none; }
+}
+
+/* ===== COPYRIGHT SIDE MENU ===== */
+.side-copyright {
+  margin-top: auto; /* resta in fondo alla barra */
+  text-align: left;
+  font-size: 0.7rem;
+  opacity: 0.5;
+}

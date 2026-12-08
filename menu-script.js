@@ -948,12 +948,25 @@ function openCustomizationScreen(item) {
   }
 }
 
+// === SCHELETRO DI CARICAMENTO ===
+function endLoading() {
+  document.querySelector(".categories-row").classList.remove("loading");
+}
+
+// Se il menu non si può caricare, lo scheletro non deve restare all'infinito
+function showLoadError(message) {
+  endLoading();
+  nav.innerHTML = "";
+  itemsContainer.innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:2rem;">${message}</p>`;
+}
+
 // === MENU ===
 async function loadMenu() {
   const params = new URLSearchParams(window.location.search);
   restaurantId = params.get("id") || (location.pathname.match(/^\/(\d+)\/?$/) || [])[1] || null;
   if (!restaurantId) {
     console.error("ID del menu non specificato nell'URL.");
+    showLoadError("Menu non trovato");
     return;
   }
 
@@ -1019,7 +1032,7 @@ async function loadMenu() {
 
   if (menuJson.categories.length === 0) {
     console.error("Nessuna categoria disponibile dopo i filtri");
-    itemsContainer.innerHTML = "<p style='text-align:center;padding:2rem;'>Nessun prodotto disponibile</p>";
+    showLoadError("Nessun prodotto disponibile");
     return;
   }
   
@@ -1044,6 +1057,7 @@ async function loadMenu() {
     btn.addEventListener("click", () => setActiveCategory(index));
     nav.appendChild(btn);
   });
+  endLoading(); // le categorie vere hanno sostituito lo scheletro
   measureCategoryRow(); // ora la barra ha la sua altezza vera
 
   // (listener 'scroll' sulla nav rimosso: la pill e' dentro la nav e scorre con lei)
@@ -2043,4 +2057,7 @@ function initSearch() {
 initSearch();
 setViewMode(viewMode, false); // applica la modalità salvata prima del primo render
 
-loadMenu();
+loadMenu().catch(error => {
+  console.error("Errore caricamento menu:", error);
+  showLoadError("Impossibile caricare il menu. Ricarica la pagina.");
+});
