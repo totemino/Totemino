@@ -2062,7 +2062,28 @@ function initSearch() {
   // Tiene la riga di ricerca ancorata alla parte visibile quando Chrome mostra la sua barra / la tastiera
   function syncBar() {
     if (!vv) return;
-    row.style.transform = (searchActive && vv.offsetTop > 0) ? `translateY(${vv.offsetTop}px)` : "";
+    if (searchActive && pinned) row.style.setProperty("--vv-top", vv.offsetTop + "px");
+  }
+
+  // Durante la ricerca la riga è fissa in cima alla parte visibile (anche con tastiera e barra di Chrome);
+  // un segnaposto tiene il posto nel layout, così la lista non salta.
+  const spacer = document.createElement("div");
+  let pinned = false;
+  function pinBar() {
+    if (!window.matchMedia("(max-width: 1199px)").matches) return;
+    const cs = getComputedStyle(row);
+    spacer.style.height = (row.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom)) + "px";
+    row.before(spacer);
+    row.classList.add("pinned");
+    pinned = true;
+    syncBar();
+  }
+  function unpinBar() {
+    if (!pinned) return;
+    row.classList.remove("pinned");
+    row.style.removeProperty("--vv-top");
+    spacer.remove();
+    pinned = false;
   }
 
   function onViewportChange() {
@@ -2080,6 +2101,7 @@ function initSearch() {
   if (vv) {
     vv.addEventListener("resize", onViewportChange);
     vv.addEventListener("scroll", syncBar);
+    window.addEventListener("scroll", syncBar, { passive: true });
   }
 
   function openSearch() {
@@ -2093,8 +2115,9 @@ function initSearch() {
     btn.setAttribute("aria-label", "Chiudi la ricerca");
     btn.firstElementChild.className = "fa-solid fa-xmark";
     input.value = "";
-    window.scrollTo(0, 0);                        // la barra sticky torna nella sua posizione naturale
+    pinBar();
     input.focus({ preventScroll: true });         // Chrome non deve scrollare la pagina da solo
+    window.dispatchEvent(new CustomEvent("totemino:search", { detail: { open: true } }));
     pushLayer(closeSearch);
   }
 
@@ -2103,8 +2126,9 @@ function initSearch() {
     searchActive = false;
     clearTimeout(timer);
     row.classList.remove("searching");
-    row.style.transform = "";
+    unpinBar();
     kbOpen = false;
+    window.dispatchEvent(new CustomEvent("totemino:search", { detail: { open: false } }));
     { const a = document.querySelector(".categories button.active"); if (a) snapCategoryBar(a); }
     btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("aria-label", "Cerca");

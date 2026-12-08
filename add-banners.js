@@ -191,6 +191,8 @@
 	let paused = false;      // hover / touch / scheda in background
 	let rotateTimer = null;
 	let reshowTimer = null;
+	let wantShow = false;    // il banner doveva comparire ma la ricerca era aperta
+	let hiddenByX = false;
 	let pos = 0;             // posizione logica nel carosello (-1 e N = copie per il giro infinito)
 	let snapTimer = null;
 	let borderTimer = null;
@@ -508,6 +510,8 @@
 	// ===== MOSTRA / NASCONDI =====
 	function showBanner() {
 		if (!banners.length || isVisible) return;
+		if (document.querySelector('.categories-row.searching')) { wantShow = true; return; } // ricerca aperta: non disturbare
+		wantShow = false;
 		fitBanner();
 
 		// Alla quarta apparizione (dopo 3 X) la X non c'è più
@@ -539,9 +543,10 @@
 		stopped = true;
 		const wait = HIDE_MS[dismissCount];
 		dismissCount++;
+		hiddenByX = true;
 		hideBanner(() => {
 			clearTimeout(reshowTimer);
-			reshowTimer = setTimeout(showBanner, wait);
+			reshowTimer = setTimeout(() => { hiddenByX = false; showBanner(); }, wait);
 		});
 	}
 
@@ -599,6 +604,15 @@
 			console.error('Errore caricamento banner:', error);
 		}
 	}
+
+	// Ricerca aperta: il banner si chiude da solo (non conta come X); alla chiusura riappare se non era stato chiuso con la X
+	window.addEventListener('totemino:search', (e) => {
+		if (e.detail && e.detail.open) {
+			if (isVisible) { wantShow = true; clearTimeout(rotateTimer); hideBanner(); }
+		} else if (wantShow && !hiddenByX) {
+			setTimeout(showBanner, 300);
+		}
+	});
 
 	async function init() {
 		await loadPhoneNumber();
