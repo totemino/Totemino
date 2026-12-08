@@ -5,10 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<script>
 		(function() {
-			const saved = localStorage.getItem('totemino_theme');
-			const theme = saved || 
+			const root = document.documentElement;
+
+			// ID del ristorante (serve subito: tema e impostazioni dipendono da lui)
+			const rid = new URLSearchParams(window.location.search).get('id') || (location.pathname.match(/^\/(\d+)\/?$/) || [])[1] || null;
+
+			// Tema iniziale: scelta manuale del cliente > tema predefinito del ristorante (salvato dall'ultima visita) > tema del telefono
+			let saved = null, cached = null;
+			try {
+				saved = localStorage.getItem('totemino_theme');
+				if (rid) cached = localStorage.getItem('totemino_rtheme_' + rid);
+			} catch (e) {}
+			const theme = saved || cached ||
 			(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-			document.documentElement.setAttribute('data-theme', theme);
+			root.setAttribute('data-theme', theme);
+
+			// Pagina nascosta finché non sono pronti tema e visualizzazione del ristorante
+			// (le impostazioni partono subito, in parallelo a CSS e script). Rete di sicurezza: dopo 3s si mostra comunque.
+			if (rid) {
+				root.classList.add('booting');
+				setTimeout(function () { root.classList.remove('booting'); }, 3000);
+				window.__bootSettings = fetch('IDs/' + rid + '/settings.json', { cache: 'no-store' })
+					.then(function (r) { return r.ok ? r.json() : null; })
+					.catch(function () { return null; });
+			}
 
 			// Dimensione interfaccia scelta dal cliente (Piccolo / Normale)
 			try {
@@ -68,6 +88,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
 	<style>
+		html.booting body { visibility: hidden; }
+		html.booting { background: var(--bg-primary); }
 		html.view-only .order,
 		html.view-only .cart,
 		html.view-only .next,

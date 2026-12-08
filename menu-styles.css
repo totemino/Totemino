@@ -1705,7 +1705,6 @@ input[type="number"]::-webkit-outer-spin-button {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  animation: swipeHintSlide 1.4s ease-in-out infinite;
 }
 
 .swipe-hint-arrows svg {
@@ -1730,11 +1729,6 @@ input[type="number"]::-webkit-outer-spin-button {
 @keyframes swipeHintPulse {
   0%, 100% { opacity: 0.2; }
   35% { opacity: 1; }
-}
-
-@keyframes swipeHintSlide {
-  0% { transform: translateX(1rem); }
-  100% { transform: translateX(-1rem); }
 }
 
 .swipe-hint-text {

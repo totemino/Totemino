@@ -955,10 +955,32 @@ function endLoading() {
 
 // Se il menu non si può caricare, lo scheletro non deve restare all'infinito
 function showLoadError(message) {
+  revealPage();
   itemsContainer.classList.remove("view-pending");
   endLoading();
   nav.innerHTML = "";
   itemsContainer.innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:2rem;">${message}</p>`;
+}
+
+// Toglie lo schermo "in preparazione" messo dalla <head>
+function revealPage() {
+  document.documentElement.classList.remove("booting");
+}
+
+// Tema predefinito scelto dal ristorante. Lo ricordo per la visita successiva (la <head> lo applica
+// già al primo disegno); la scelta manuale del cliente (toggle Tema) ha comunque la precedenza.
+function applyRestaurantTheme(s) {
+  const raw = String(s?.menu?.defaultTheme ?? s?.menu?.theme ?? s?.defaultTheme ?? s?.theme ?? "").toLowerCase();
+  const t = (raw === "dark" || raw === "scuro") ? "dark" : (raw === "light" || raw === "chiaro") ? "light" : null;
+  if (!t) return;
+  let userChoice = null;
+  try {
+    localStorage.setItem("totemino_rtheme_" + restaurantId, t);
+    userChoice = localStorage.getItem("totemino_theme");
+  } catch (e) {}
+  if (userChoice) return;
+  const root = document.documentElement;
+  if (root.getAttribute("data-theme") !== t) root.setAttribute("data-theme", t);
 }
 
 // === MENU ===
@@ -971,17 +993,18 @@ async function loadMenu() {
     return;
   }
 
-  // Visualizzazione predefinita scelta dal ristorante (griglia / dettagliata)
+  // Impostazioni del ristorante (già in download dalla <head>): 1) TEMA  2) VISUALIZZAZIONE
+  let settings = null;
   try {
-    const sRes = await fetch(`IDs/${restaurantId}/settings.json`, { cache: "no-store" });
-    if (sRes.ok) {
-      const s = await sRes.json();
-      setViewMode(s.menu?.defaultView === "detailed" ? "list" : "grid", false);
-    }
+    settings = await (window.__bootSettings ||
+      fetch(`IDs/${restaurantId}/settings.json`, { cache: "no-store" }).then(r => r.ok ? r.json() : null));
   } catch (e) {
-    console.warn("Impossibile leggere la visualizzazione predefinita:", e);
+    console.warn("Impossibile leggere le impostazioni del ristorante:", e);
   }
+  applyRestaurantTheme(settings);
+  if (settings) setViewMode(settings.menu?.defaultView === "detailed" ? "list" : "grid", false);
   itemsContainer.classList.remove("view-pending"); // ora lo scheletro parte nel layout giusto
+  revealPage();                                    // tema e visualizzazione sono pronti: si può mostrare la pagina
 
   const res = await fetch(`IDs/${restaurantId}/menu.json`);
   const menuJson = await res.json();
@@ -1062,6 +1085,8 @@ async function loadMenu() {
   endLoading(); // le categorie vere hanno sostituito lo scheletro
   measureCategoryRow(); // ora la barra ha la sua altezza vera
 
+  maybeShowSwipeHint(); // 3) TUTORIAL (solo la prima volta): compare prima degli elementi del menu
+
   // (listener 'scroll' sulla nav rimosso: la pill e' dentro la nav e scorre con lei)
   window.addEventListener("resize", () => {
     const active = document.querySelector(".categories button.active");
@@ -1112,7 +1137,6 @@ async function loadMenu() {
 
   
   setTimeout(checkAndActivate, 0);
-  setTimeout(() => maybeShowSwipeHint(), 700);
 }
 
 // Altezza della riga categorie + ricerca (serve al bottone tondo e al campo di ricerca).
@@ -1676,8 +1700,8 @@ function showToast(message, ms = 5000) {
   const el = document.createElement("div");
   el.className = "totemino-toast";
   el.textContent = message;
+  el.classList.add("show"); // già visibile al primo disegno
   document.body.appendChild(el);
-  requestAnimationFrame(() => el.classList.add("show"));
   setTimeout(() => {
     el.classList.remove("show");
     setTimeout(() => el.remove(), 300);
@@ -1955,8 +1979,8 @@ function maybeShowSwipeHint(attempt = 0) {
     <p class="swipe-hint-text">Trascina da destra verso sinistra<br>per vedere le altre categorie</p>
     <span class="swipe-hint-tap">Tocca per continuare</span>
   `;
+  el.classList.add("show"); // già visibile al primo disegno
   document.body.appendChild(el);
-  requestAnimationFrame(() => el.classList.add("show"));
 
   let closed = false;
   const close = (goNext) => {
@@ -2005,13 +2029,19 @@ function initSearch() {
   const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   let timer = null;
 
+  let resultsShown = false; // true solo se la lista mostra risultati di ricerca (da ripristinare alla chiusura)
+
   function runSearch() {
     const q = norm(input.value).trim();
     lastSwipeDirection = null;
     if (!q) {
-      renderItems(categories[currentCategoryIndex]);
+      if (resultsShown) {            // ripristino la categoria solo se c'erano risultati
+        resultsShown = false;
+        renderItems(categories[currentCategoryIndex]);
+      }
       return;
     }
+    resultsShown = true;
     const results = [];
     categories.forEach(cat => {
       (window.menuData[cat] || []).forEach(item => {
@@ -2023,15 +2053,48 @@ function initSearch() {
     renderItems(results);
   }
 
+  // --- Tastiera / barra di Chrome ---
+  const vv = window.visualViewport;
+  let kbOpen = false;
+  let baseH = vv ? vv.height : window.innerHeight;
+  let lastBtnDown = 0;
+
+  // Tiene la riga di ricerca ancorata alla parte visibile quando Chrome mostra la sua barra / la tastiera
+  function syncBar() {
+    if (!vv) return;
+    row.style.transform = (searchActive && vv.offsetTop > 0) ? `translateY(${vv.offsetTop}px)` : "";
+  }
+
+  function onViewportChange() {
+    if (!vv) return;
+    syncBar();
+    if (!searchActive) { baseH = vv.height; kbOpen = false; return; }
+    if (!kbOpen) {
+      if (vv.height < baseH - 120) kbOpen = true;   // tastiera comparsa
+      else baseH = Math.max(baseH, vv.height);
+    } else if (vv.height >= baseH - 80) {           // tastiera chiusa (es. tasto del telefono)
+      kbOpen = false;
+      if (document.activeElement === input) input.blur(); // lo blur gestisce lo stato di ricerca
+    }
+  }
+  if (vv) {
+    vv.addEventListener("resize", onViewportChange);
+    vv.addEventListener("scroll", syncBar);
+  }
+
   function openSearch() {
     if (searchActive) return;
+    baseH = vv ? vv.height : window.innerHeight;  // altezza senza tastiera
+    kbOpen = false;
     searchActive = true;
+    resultsShown = false;
     row.classList.add("searching");
     btn.setAttribute("aria-expanded", "true");
     btn.setAttribute("aria-label", "Chiudi la ricerca");
     btn.firstElementChild.className = "fa-solid fa-xmark";
     input.value = "";
-    input.focus();
+    window.scrollTo(0, 0);                        // la barra sticky torna nella sua posizione naturale
+    input.focus({ preventScroll: true });         // Chrome non deve scrollare la pagina da solo
     pushLayer(closeSearch);
   }
 
@@ -2040,6 +2103,8 @@ function initSearch() {
     searchActive = false;
     clearTimeout(timer);
     row.classList.remove("searching");
+    row.style.transform = "";
+    kbOpen = false;
     { const a = document.querySelector(".categories button.active"); if (a) snapCategoryBar(a); }
     btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("aria-label", "Cerca");
@@ -2047,11 +2112,30 @@ function initSearch() {
     input.blur();
     input.value = "";
     lastSwipeDirection = null;
-    renderItems(categories[currentCategoryIndex]);
+    if (resultsShown) {                           // ricarico gli item solo se mostravano risultati
+      resultsShown = false;
+      renderItems(categories[currentCategoryIndex]);
+    }
   }
+
+  // il tocco sul bottone fa perdere il focus al campo: lo segno per non far scattare la chiusura automatica
+  btn.addEventListener("pointerdown", () => { lastBtnDown = Date.now(); });
+  btn.addEventListener("mousedown", (e) => { if (searchActive) e.preventDefault(); });
 
   btn.addEventListener("click", () => {
     if (searchActive) dismissTopLayer(); else openSearch();
+  });
+
+  // Tastiera chiusa (o tocco fuori) con campo vuoto: la ricerca non ha più senso, si chiude da sola.
+  // Con del testo i risultati restano (come con Invio) e si chiude dal bottone.
+  input.addEventListener("blur", () => {
+    setTimeout(() => {
+      if (!searchActive || document.activeElement === input) return;
+      if (Date.now() - lastBtnDown < 500) return;        // sta arrivando il click del bottone
+      if (input.value.trim() !== "") return;
+      if (layerStack[layerStack.length - 1] !== closeSearch) return; // sopra c'è un altro livello (es. scheda prodotto)
+      dismissTopLayer();
+    }, 120);
   });
   input.addEventListener("input", () => {
     clearTimeout(timer);
