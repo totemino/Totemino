@@ -425,7 +425,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .items button {
-  border: 0.3125rem solid var(--card-border);
+  border: 0.3125rem solid transparent;
   box-shadow: 0 0.25rem 0.75rem var(--shadow-sm);
   border-radius: 1.5rem;
   background: var(--card-bg);
@@ -1792,7 +1792,7 @@ input[type="number"]::-webkit-outer-spin-button {
   flex-direction: column;
   gap: 0.6rem;
   padding: 0.8rem 1.2rem 1.2rem;
-  border: 0.3125rem solid var(--card-border);
+  border: 0.3125rem solid transparent;
   border-radius: 1.5rem;
   background: var(--card-bg);
   box-shadow: 0 0.25rem 0.75rem var(--shadow-sm);
