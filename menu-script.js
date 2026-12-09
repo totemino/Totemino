@@ -1089,7 +1089,15 @@ async function loadMenu() {
   maybeShowSwipeHint(); // 3) TUTORIAL (solo la prima volta): compare prima degli elementi del menu
 
   // (listener 'scroll' sulla nav rimosso: la pill e' dentro la nav e scorre con lei)
+  // Su mobile, quando la UI di Chrome compare/sparisce cambia solo l'ALTEZZA della finestra e scatta
+  // comunque 'resize': riallineare la barra in quel caso la farebbe saltare alla categoria corrente.
+  // Il riallineamento serve solo se cambia la LARGHEZZA (zoom, rotazione) o la dimensione del testo (Piccolo/Normale).
+  const barKey = () => document.documentElement.clientWidth + "|" + getComputedStyle(document.documentElement).fontSize;
+  let lastBarKey = barKey();
   window.addEventListener("resize", () => {
+    const k = barKey();
+    if (k === lastBarKey) return;
+    lastBarKey = k;
     const active = document.querySelector(".categories button.active");
     if (active) snapCategoryBar(active);
   });
