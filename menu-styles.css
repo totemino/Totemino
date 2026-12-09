@@ -395,11 +395,6 @@ input[type="number"]::-webkit-outer-spin-button {
   color: var(--text-primary);
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s;
-}
-
-.categories button:hover:not(.active) {
-  background: var(--shadow-lg);
 }
 
 .categories .pill {
