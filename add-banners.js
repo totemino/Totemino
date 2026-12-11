@@ -76,6 +76,10 @@
 		flex: 0 0 100%;
 		box-sizing: border-box;
 		padding: 1.5rem 3rem 1.5rem 2.5rem;
+		/* titolo + testo centrati verticalmente anche quando un altro banner rende il div più alto */
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
 	}
 
 	.totemino-banner.multi .totemino-slide { padding-bottom: 2rem; }
@@ -91,6 +95,12 @@
 		background: var(--pill-color);
 		border-radius: 1rem;
 	}
+
+	/* con i pallini il padding sotto è più grande: la barra sale di metà differenza
+	   così resta allineata al centro del testo */
+	.totemino-banner.multi .totemino-slide::before { top: calc(50% - 0.25rem); }
+
+	.totemino-slide-content { width: 100%; }
 
 	.totemino-banner-title {
 		font-family: 'QS';
@@ -252,7 +262,11 @@
 			sub.className = 'totemino-banner-subtitle';
 			sub.textContent = b.subtitle;
 
-			slide.append(title, sub);
+			// contenitore unico: il flex centra il blocco e il troncamento con "…" continua a funzionare
+			const content = document.createElement('div');
+			content.className = 'totemino-slide-content';
+			content.append(title, sub);
+			slide.appendChild(content);
 			return slide;
 		});
 
