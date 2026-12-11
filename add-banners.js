@@ -3,11 +3,12 @@
 	const style = document.createElement('style');
 	style.textContent = `
 	.totemino-banner {
+		--totemino-gap: 1rem; /* stessa distanza da destra e dal bordo inferiore */
 		position: fixed;
-		bottom: 2rem; /* o 8rem quando esiste .order */
+		bottom: var(--totemino-gap); /* distanza fissa dal fondo, qualunque sia l'altezza della pagina */
 		left: auto;
 		margin-left: 1rem;
-		right: 1rem;
+		right: var(--totemino-gap);
 		width: calc(100% - 2rem);
 		max-width: 31.25rem;
 		background: var(--bg-secondary);
@@ -23,12 +24,16 @@
 	}
 
 	@media (min-width: 1200px) {
-		.totemino-banner { right: 2rem; }
+		.totemino-banner { --totemino-gap: 2rem; }
 	}
 
 	@media (min-width: 1416px) {
+		/* a destra si allinea al contenuto centrato, sotto resta 2rem */
 		.totemino-banner { right: calc((100dvw - 83.5625rem)/2); }
 	}
+
+	/* con la barra dell'ordine il banner sta sopra di essa */
+	.totemino-banner.above-order { bottom: 8rem; }
 
 	.totemino-banner.show {
 		display: block;
@@ -298,7 +303,7 @@
 		// Se esiste .order, il banner sale sopra la barra dell'ordine
 		const orderElement = document.querySelector('.order');
 		if (orderElement && getComputedStyle(orderElement).display !== 'none') {
-			banner.style.bottom = '8rem';
+			banner.classList.add('above-order');
 		}
 
 		document.body.appendChild(banner);
