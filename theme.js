@@ -179,6 +179,7 @@ class ThemeManager {
              quando la UI del browser compare/scompare durante lo scroll */
           height: 100vh;
           height: 100lvh;
+          height: var(--bg-h, 100lvh);
           overflow: hidden;
           opacity: 0; transition: opacity .4s;
 
@@ -201,10 +202,13 @@ class ThemeManager {
             top: 50%; left: 50%;
             width: 100vh;
             width: 100lvh;
+            width: var(--bg-h, 100lvh);
             height: 100vw;
             transform: translate(-50%, -50%) rotate(90deg);
           }
         }
+        /* Android: la barra è in alto, il bordo fermo è quello in basso */
+        .bg-pattern.anchor-bottom { top: auto; bottom: 0; }
         .bg-pattern.show { opacity: .08; }
         [data-theme="dark"] .bg-pattern { filter: invert(1); }
       `;
@@ -213,6 +217,7 @@ class ThemeManager {
       this.bgEl = document.createElement("div");
       this.bgEl.className = "bg-pattern";
       document.body.insertBefore(this.bgEl, document.body.firstChild);
+      this.lockBackground();
     }
 
     if (!valid) {
@@ -221,6 +226,30 @@ class ThemeManager {
     }
     this.bgEl.style.setProperty("--bg-img", `url("${path}")`);
     requestAnimationFrame(() => this.bgEl.classList.add("show"));
+  }
+
+  // Altezza congelata in px (si ricalcola solo se cambia la larghezza, es. rotazione)
+  // e aggancio al bordo dello schermo che non si muove.
+  lockBackground() {
+    const el = this.bgEl;
+    const android = /Android/i.test(navigator.userAgent);
+    let width, fullH;
+
+    const update = () => {
+      if (window.innerWidth !== width) {
+        width = window.innerWidth;
+        el.style.removeProperty("--bg-h");
+        el.style.setProperty("--bg-h", `${el.offsetHeight}px`);
+        fullH = window.innerHeight;
+      }
+      fullH = Math.max(fullH, window.innerHeight);
+      // tastiera aperta: il bordo basso sale, quindi si torna ad agganciare in alto
+      const keyboard = fullH - window.innerHeight > 180;
+      el.classList.toggle("anchor-bottom", android && !keyboard);
+    };
+
+    update();
+    window.addEventListener("resize", update);
   }
 
   dispatchThemeChange(theme) {
